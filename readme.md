@@ -77,12 +77,13 @@ Clear the keyboard's EEPROM memory with `Fn + Right Shift + Space`.
 ### Flashing the Firmware  
 
 1. **Download the Firmware**:  
-   - Clone this repository or download the `.hex` file from the `Compiled` folder.  
+   - Download the `.hex` file from the newest [release](https://github.com/pk-vishnu/lazercore/releases). You don't need to build anything.  
+   - Flashing can reset your VIA keymap, so export it from VIA first.  
 
 2. **Flash the Firmware**:  
    - Enter DFU mode by pressing `Fn + Shift + Esc`.  
    - Alternatively, press the `ESC` key while plugging in the USB cable, or use the reset button located under the space bar.  
-   - Use **QMK Toolbox** to flash the `lazercore.hex` file to your keyboard.  
+   - Use **QMK Toolbox** to flash the `.hex` file to your keyboard.  
    
 ---
 
