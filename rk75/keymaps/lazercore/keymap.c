@@ -150,6 +150,16 @@ static uint8_t saved_val         = 0;
 static bool    is_dimmed         = false;
 static uint8_t current_dim_layer = 0;
 
+// RGB keys pressed on a dimmed layer save the dimmed brightness to EEPROM, so
+// save again once the full brightness is back. Unchanged values are not rewritten.
+static void restore_brightness(hsv_t hsv, uint8_t val) {
+    if (game_mode_enabled) {
+        rgb_matrix_sethsv_noeeprom(hsv.h, hsv.s, val); // Saving would also save the game mode effect
+    } else {
+        rgb_matrix_sethsv(hsv.h, hsv.s, val);
+    }
+}
+
 // Layer 2 dims to a third of the saved brightness, layer 1 to a half.
 static uint8_t dim_divisor(uint8_t layer) {
     return (layer == 2) ? 3 : 2;
@@ -171,11 +181,11 @@ layer_state_t layer_state_set_user(layer_state_t state) {
         uint8_t old_divisor = dim_divisor(current_dim_layer);
         uint8_t expected    = saved_val / old_divisor;
         if (current_hsv.v == expected) {
-            rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val);
+            restore_brightness(current_hsv, saved_val);
         } else {
             uint16_t calc = (uint16_t)current_hsv.v * old_divisor;
             if (calc > 255) calc = 255;
-            rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, (uint8_t)calc);
+            restore_brightness(current_hsv, (uint8_t)calc);
         }
         is_dimmed         = false;
         current_dim_layer = 0;
