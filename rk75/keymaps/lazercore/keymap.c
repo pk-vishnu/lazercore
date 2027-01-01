@@ -19,7 +19,7 @@
 #include "utils/indicators.h"
 #include "utils/game_mode.h"
 #include "utils/socd_cleaner.h"
-#include "utils/audio_ripple.h"
+#include "audio/audio_visualizer.h"
 #include "utils/sentence_case.h"
 #include "utils/type_alchemy.h"
 #include "send_string.h"
@@ -27,7 +27,7 @@
 
 enum custom_keycodes {
     GAME_MODE = SAFE_RANGE,
-    AUDIO_RIPPLE,
+    AUDIO_VISUALIZER,
     TOGG_SEN_CASE,
     TOGG_ALCH_TYPE,
     EM_DASH,
@@ -58,7 +58,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [2] = LAYOUT(
-    QK_BOOTLOADER,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  AUDIO_RIPPLE,
+    QK_BOOTLOADER,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  AUDIO_VISUALIZER,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
     _______,  _______,  _______,  _______,  _______,  GAME_MODE,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
@@ -67,7 +67,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [3] = LAYOUT(
-    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  AUDIO_RIPPLE,
+    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  AUDIO_VISUALIZER,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
@@ -119,12 +119,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
     }
-    if (keycode == AUDIO_RIPPLE && record->event.pressed) {
-        if (audio_ripple_is_enabled()) {
-            audio_ripple_disable();
-        } else {
-            audio_ripple_enable();
-        }
+    if (keycode == AUDIO_VISUALIZER && record->event.pressed) {
+        audio_visualizer_toggle();
         return false;
     }
     if (keycode == TOGG_SEN_CASE && record->event.pressed) {

@@ -25,9 +25,11 @@ Activate Game Mode with `Fn + Right Shift + G`. Features include:
 - **Custom RGB Matrix**: Highlights WASD keys with adjustable RGB modes.  
 - **Windows Key Lock**: Blocks the `LGUI` (Windows) key to prevent interruptions.  
 
-### Audio Visualizer Mode (Layer 3) (Currently non-functional, rewrite in progress)
-Activate with `Fn + Right Shift + Volume Knob`.  
-- Real-time, reactive audio visualization powered by [Lazersync](https://github.com/pk-vishnu/lazersync).  
+### Audio Visualizer  
+Toggle with `Fn + Right Shift + Volume Knob press`.  
+- The keyboard lights react to whatever your PC is playing, powered by [Lazersync](https://github.com/pk-vishnu/lazersync).  
+- Pick the pattern, colors and audio source from Lazersync's local web page.  
+- To add a pattern, see `rk75/keymaps/lazercore/audio/patterns/patterns.h`. Run `sh tests/run.sh` to test the audio code on your PC.  
 
 ### Type Alchemy  
 Toggle Type Alchemy with `Fn + F1`.  

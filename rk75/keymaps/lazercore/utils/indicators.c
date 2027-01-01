@@ -1,6 +1,7 @@
 #include "indicators.h"
 #include "sentence_case.h"
 #include "type_alchemy.h"
+#include "../audio/audio_visualizer.h"
 
 // LED indices of the keys used as indicators
 enum indicator_leds {
@@ -18,6 +19,12 @@ enum indicator_leds {
     LED_RSHIFT = 64,
     LED_SPACE  = 79,
 };
+
+// Runs once per frame, when the whole keyboard has been drawn
+bool rgb_matrix_indicators_user(void) {
+    audio_visualizer_render();
+    return false;
+}
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
@@ -63,10 +70,6 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                 rgb_matrix_set_color(i, 0xFF, 0x00, 0x00);
             }
         }
-    }
-
-    if (layer == 3) {
-        audio_ripple_render();
     }
 
     return false;
