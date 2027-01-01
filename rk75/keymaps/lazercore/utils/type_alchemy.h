@@ -1,5 +1,5 @@
-/* 
- * Copyright 2025 Lazercore 
+/*
+ * Copyright 2025 Lazercore
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,16 +14,12 @@
  * limitations under the License.
  */
 
+#pragma once
 
-#pragma once 
-
-#ifndef TYPE_ALCHEMY_H
-#define TYPE_ALCHEMY_H
 #include "quantum.h"
 #include <stdbool.h>
 #include <stdint.h>
 
-/*Constants defined here*/
 #define MAX_BUFFER_SIZE 16
 #define MAX_MAPPING_SIZE 64
 
@@ -34,11 +30,8 @@ typedef struct {
 } WordSymbolMapping;
 
 // Public API Functions
-void init_type_alchemy(void);                          // Initialize the type alchemy feature
-bool add_word_symbol_mapping(const char *word, const char *symbol); // Add a new mapping
-void toggle_type_alchemy(void);                       // Toggle the feature on or off
-bool is_type_alchemy_on(void);                    // Check if the feature is active
+void init_type_alchemy(void);                                                  // Initialize the type alchemy feature
+bool add_word_symbol_mapping(const char *word, const char *symbol);            // Add a new mapping
+void toggle_type_alchemy(void);                                                // Toggle the feature on or off
+bool is_type_alchemy_on(void);                                                 // Check if the feature is active
 bool process_type_alchemy(uint16_t keycode, char typed_char, bool is_pressed); // Process key events
-
-#endif // TYPE_ALCHEMY_H
-

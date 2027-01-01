@@ -17,17 +17,17 @@
 
 #pragma once
 
-#include<stdint.h>
-#include<stdbool.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 #define AUDIO_RIPPLE_MAGIC 0xA5
 #define AUDIO_RIPPLE_VERSION 0x01
 #define AUDIO_RIPPLE_BANDS 6
 
-#define RIPPLE_PKT_AUDIO   0x01
+#define RIPPLE_PKT_AUDIO 0x01
 #define RIPPLE_PKT_CONTROL 0x02
 
-typedef struct{
+typedef struct {
     uint8_t magic;
     uint8_t version;
     uint8_t band_count;
@@ -42,10 +42,10 @@ enum {
     RIPPLE_PARAM_SPARKLE,
 };
 typedef struct {
-    uint8_t magic;
-    uint8_t version;
-    uint8_t type;
-    uint8_t param;
+    uint8_t  magic;
+    uint8_t  version;
+    uint8_t  type;
+    uint8_t  param;
     uint16_t value;
 } ripple_control_packet_t;
 

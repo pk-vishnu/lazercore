@@ -25,7 +25,13 @@
 #include "send_string.h"
 #include "rgb_matrix.h"
 
-enum custom_keycodes { GAME_MODE = SAFE_RANGE, AUDIO_RIPPLE = SAFE_RANGE + 1, TOGG_SEN_CASE = SAFE_RANGE + 2, TOGG_ALCH_TYPE = SAFE_RANGE + 3, EM_DASH = SAFE_RANGE + 4 };
+enum custom_keycodes {
+    GAME_MODE = SAFE_RANGE,
+    AUDIO_RIPPLE,
+    TOGG_SEN_CASE,
+    TOGG_ALCH_TYPE,
+    EM_DASH,
+};
 
 socd_cleaner_t socd_v = {{KC_W, KC_S}, SOCD_CLEANER_LAST};
 socd_cleaner_t socd_h = {{KC_A, KC_D}, SOCD_CLEANER_LAST};
@@ -43,8 +49,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [1] = LAYOUT(
-    _______,  TOGG_ALCH_TYPE,  UC_NEXT,  AC_TOGG ,  _______,  _______,  _______,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,   KC_SCRL,  QK_LAYER_LOCK,
-    _______,  _______ ,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  EM_DASH,  _______,   _______,  _______,
+    _______,  TOGG_ALCH_TYPE,  UC_NEXT,  AC_TOGG,  _______,  _______,  _______,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,   KC_SCRL,  QK_LAYER_LOCK,
+    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  EM_DASH,  _______,   _______,  _______,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  KC_INS,    UG_NEXT,  KC_BRIU,
     TOGG_SEN_CASE,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,             _______,  KC_BRID,
     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  MO(2),               UG_VALU,
@@ -95,10 +101,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!process_sentence_case(keycode, record)) {
         return false;
     }
-    if (game_mode_enabled) {
-        if (keycode == KC_LCMD) {
-            return false;
-        }
+    if (game_mode_enabled && keycode == KC_LCMD) {
+        return false;
     }
     if (keycode == GAME_MODE && record->event.pressed) {
         if (game_mode_enabled) {
@@ -108,7 +112,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         } else {
             socd_cleaner_enabled = true;
             enable_game_mode();
-            socd_cleaner_enabled = true;
             gpio_write_pin_low(LED_WIN_LOCK_PIN);
         }
         return false;
@@ -138,32 +141,30 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-static uint8_t saved_val = 0;
-static bool is_dimmed = false;
+static uint8_t saved_val         = 0;
+static bool    is_dimmed         = false;
 static uint8_t current_dim_layer = 0;
 
+// Layer 2 dims to a third of the saved brightness, layer 1 to a half.
+static uint8_t dim_divisor(uint8_t layer) {
+    return (layer == 2) ? 3 : 2;
+}
+
 layer_state_t layer_state_set_user(layer_state_t state) {
-    uint8_t layer = get_highest_layer(state);
-    hsv_t current_hsv = rgb_matrix_get_hsv();
+    uint8_t layer       = get_highest_layer(state);
+    hsv_t   current_hsv = rgb_matrix_get_hsv();
 
     if ((layer == 1 || layer == 2) && !is_dimmed) {
-        saved_val = current_hsv.v;
-        is_dimmed = true;
+        saved_val         = current_hsv.v;
+        is_dimmed         = true;
         current_dim_layer = layer;
-
-        uint8_t divisor = (layer == 2) ? 3 : 2;
-        rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val / divisor);
-    }
-
-    else if ((layer == 1 || layer == 2) && is_dimmed && (current_dim_layer != layer)) {
-        uint8_t divisor = (layer == 2) ? 3 : 2;
-        rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val / divisor);
+        rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val / dim_divisor(layer));
+    } else if ((layer == 1 || layer == 2) && is_dimmed && (current_dim_layer != layer)) {
+        rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val / dim_divisor(layer));
         current_dim_layer = layer;
-    }
-
-    else if (layer == 0 && is_dimmed) {
-        uint8_t old_divisor = (current_dim_layer == 2) ? 3 : 2;
-        uint8_t expected = saved_val / old_divisor;
+    } else if (layer == 0 && is_dimmed) {
+        uint8_t old_divisor = dim_divisor(current_dim_layer);
+        uint8_t expected    = saved_val / old_divisor;
         if (current_hsv.v == expected) {
             rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, saved_val);
         } else {
@@ -171,7 +172,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
             if (calc > 255) calc = 255;
             rgb_matrix_sethsv_noeeprom(current_hsv.h, current_hsv.s, (uint8_t)calc);
         }
-        is_dimmed = false;
+        is_dimmed         = false;
         current_dim_layer = 0;
     }
 

@@ -1,7 +1,7 @@
 #include "game_mode.h"
 #include "quantum.h"
 
-uint8_t previous_rgb_matrix_mode;
+static uint8_t previous_rgb_matrix_mode;
 
 bool game_mode_enabled = false;
 

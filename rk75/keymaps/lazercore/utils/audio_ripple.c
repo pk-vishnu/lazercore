@@ -19,45 +19,44 @@
 
 #include "quantum.h"
 #include "rgb_matrix.h"
-#include "print.h"
 #include <math.h>
 
 #ifdef VIA_ENABLE
-#include "via.h"
+#    include "via.h"
 #endif
 
 static bool audio_ripple_enabled = false;
 
 static audio_ripple_frame_t current_frame;
-static bool frame_valid = false;
+static bool                 frame_valid = false;
 
-void audio_ripple_enable(void){
+void audio_ripple_enable(void) {
     audio_ripple_enabled = true;
     rgb_matrix_set_color(21, 255, 0, 0);
     layer_clear();
     layer_on(3);
 }
 
-void audio_ripple_disable(void){
+void audio_ripple_disable(void) {
     audio_ripple_enabled = false;
     layer_clear();
     layer_on(0);
 }
 
-bool audio_ripple_is_enabled(void){
+bool audio_ripple_is_enabled(void) {
     return audio_ripple_enabled;
 }
 
-void audio_ripple_set_frame(const audio_ripple_frame_t *frame){
-    if(!frame){
+void audio_ripple_set_frame(const audio_ripple_frame_t *frame) {
+    if (!frame) {
         return;
     }
 
     current_frame = *frame;
-    frame_valid = true;
+    frame_valid   = true;
 }
 
-#ifdef RAW_ENABLE
+#ifdef VIA_ENABLE
 bool via_command_kb(uint8_t *data, uint8_t length) {
     if (length < 3) return false;
     if (data[0] != AUDIO_RIPPLE_MAGIC) return false;
@@ -83,28 +82,7 @@ bool via_command_kb(uint8_t *data, uint8_t length) {
 
     return false;
 }
-#   if !defined(VIA_ENABLE)
-// Weak override for raw_hid_receive_user, allowing keymap override
-__attribute__((weak)) bool raw_hid_receive_user(uint8_t *data, uint8_t length) {
-    return false;
-}
-
-// Simple implementation of raw_hid_receive with user-level override
-void raw_hid_receive(uint8_t *data, uint8_t length) {
-    // Check if keymap-level user function is implemented
-    if (raw_hid_receive_user(data, length)) return;
-
-    // If VIA is enabled and the custom function doesn't handle it, handle it here
-    if (via_command_kb(data, length)) return;
-
-    // If neither handler takes care of the data, respond with default action
-    // You may want to implement a default behavior here (e.g., default raw HID handling)
-    data[0] = 0;  // Clear the first byte
-    replaced_hid_send(data, length); // Send the data back (or handle as necessary)
-}
-#   endif
 #endif
-
 
 bool rgb_matrix_indicators_user(void) {
     audio_ripple_render();
@@ -112,9 +90,9 @@ bool rgb_matrix_indicators_user(void) {
 }
 
 // geometry (setting center)
-static float center_x = 0.0f;
-static float center_y = 0.0f;
-static bool geometry_ready = false;
+static float center_x       = 0.0f;
+static float center_y       = 0.0f;
+static bool  geometry_ready = false;
 
 static void audio_ripple_compute_center(void) {
     uint8_t led_g = 55;
@@ -138,13 +116,13 @@ typedef struct {
 } ripple_params_t;
 
 static ripple_params_t params = {
-    .speed = 2.5f,
-    .decay = 0.97f,
-    .base_width = 6.0f,
-    .mid_width_gain = 14.0f,
+    .speed            = 2.5f,
+    .decay            = 0.97f,
+    .base_width       = 6.0f,
+    .mid_width_gain   = 14.0f,
     .sparkle_strength = 0.6f,
-    .sparkle_scale = 200.0f,
-    .bass_threshold = 20.0f,
+    .sparkle_scale    = 200.0f,
+    .bass_threshold   = 20.0f,
 };
 
 #define MAX_RIPPLES 4
@@ -166,8 +144,8 @@ void audio_ripple_render(void) {
         audio_ripple_compute_center();
     }
 
-    uint8_t bass = current_frame.bands[0];
-    float bass_norm = bass / 255.0f;
+    uint8_t bass      = current_frame.bands[0];
+    float   bass_norm = bass / 255.0f;
 
     float mid  = (current_frame.bands[2] + current_frame.bands[3]) * 0.5f / 255.0f;
     float high = (current_frame.bands[4] + current_frame.bands[5]) * 0.5f / 255.0f;
@@ -196,8 +174,8 @@ void audio_ripple_render(void) {
     }
 
     for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
-        float dx = g_led_config.point[i].x - center_x;
-        float dy = g_led_config.point[i].y - center_y;
+        float dx   = g_led_config.point[i].x - center_x;
+        float dy   = g_led_config.point[i].y - center_y;
         float dist = sqrtf(dx * dx + dy * dy);
 
         float ring_width = params.base_width + mid * params.mid_width_gain;
@@ -219,7 +197,7 @@ void audio_ripple_render(void) {
         if (brightness > 1.0f) brightness = 1.0f;
 
         uint8_t r = (uint8_t)(brightness * 255.0f * bass_norm);
-        uint8_t g = (uint8_t)(brightness * 80.0f  * mid);
+        uint8_t g = (uint8_t)(brightness * 80.0f * mid);
         uint8_t b = (uint8_t)(brightness * 255.0f * high);
 
         rgb_matrix_set_color(i, r, g, b);

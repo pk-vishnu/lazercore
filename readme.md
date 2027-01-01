@@ -47,7 +47,7 @@ Visual indicators show the currently active layer and available function keys.
 Enter bootloader mode for flashing firmware by pressing `Fn + Shift + Esc`.  
 
 ### Clear EEPROM  
-Clear the keyboard's EEPROM memory with `Fn + Space`.  
+Clear the keyboard's EEPROM memory with `Fn + Right Shift + Space`.  
 
 ---
 

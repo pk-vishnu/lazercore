@@ -17,8 +17,8 @@ void keyboard_pre_init_kb(void) {
     keyboard_pre_init_user();
 }
 
-void keyboard_pre_init_user(){
-    debug_enable=true;
+void keyboard_pre_init_user(void) {
+    debug_enable = true;
     init_type_alchemy();
 }
 
