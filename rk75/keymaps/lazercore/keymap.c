@@ -113,11 +113,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         if (game_mode_enabled) {
             socd_cleaner_enabled = false;
             disable_game_mode();
-            gpio_write_pin_high(LED_WIN_LOCK_PIN);
         } else {
             socd_cleaner_enabled = true;
             enable_game_mode();
-            gpio_write_pin_low(LED_WIN_LOCK_PIN);
         }
         return false;
     }
