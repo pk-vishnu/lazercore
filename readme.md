@@ -86,9 +86,17 @@ Clear the keyboard's EEPROM memory with `Fn + Space`.
 
 ### Compiling the Firmware  
 
-1. Copy the `RK75` folder to the `keyboards` folder in your QMK firmware environment.  
-2. Run the following command to compile the firmware:  
-     ``` qmk compile -kb RK75 -km lazercore ``` (or) ```make RK75:lazercore -j``` 
+1. Clone this repository into the `keyboards` folder of your QMK firmware environment:  
+   ```
+   cd qmk_firmware
+   git clone https://github.com/pk-vishnu/lazercore.git keyboards/lazercore
+   ```
+2. Compile the firmware from the keyboard folder:  
+   ```
+   cd keyboards/lazercore/rk75
+   qmk compile -km lazercore
+   ```
+   If the build stalls while generating `version.h`, add `-e SKIP_GIT=yes`.  
 
 ## Contributing  
 
