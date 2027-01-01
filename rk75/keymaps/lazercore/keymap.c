@@ -88,7 +88,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 #endif
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (!process_type_alchemy(keycode, (char)(keycode - KC_A + 'a'), record->event.pressed)) {
+    if (!process_type_alchemy(keycode, record->event.pressed)) {
         return false;
     }
     if (!process_socd_cleaner(keycode, record, &socd_v)) {

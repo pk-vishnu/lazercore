@@ -34,4 +34,4 @@ void init_type_alchemy(void);                                                  /
 bool add_word_symbol_mapping(const char *word, const char *symbol);            // Add a new mapping
 void toggle_type_alchemy(void);                                                // Toggle the feature on or off
 bool is_type_alchemy_on(void);                                                 // Check if the feature is active
-bool process_type_alchemy(uint16_t keycode, char typed_char, bool is_pressed); // Process key events
+bool process_type_alchemy(uint16_t keycode, bool is_pressed);       // Process key events

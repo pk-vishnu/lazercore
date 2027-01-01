@@ -99,12 +99,29 @@ bool is_type_alchemy_on(void) {
     return type_alchemy_active;
 }
 
-bool process_type_alchemy(uint16_t keycode, char typed_char, bool is_pressed) {
+// Returns the character a key adds to the typed word, or 0 if it ends the word.
+static char keycode_to_word_char(uint16_t keycode) {
+    if (keycode >= KC_A && keycode <= KC_Z) {
+        return (char)(keycode - KC_A + 'a');
+    }
+    if (keycode == KC_MINS && ((get_mods() | get_weak_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT)) {
+        return '_';
+    }
+    return 0;
+}
+
+bool process_type_alchemy(uint16_t keycode, bool is_pressed) {
     if (!type_alchemy_active || !is_pressed) {
         return true;
     }
 
-    if ((typed_char >= 'a' && typed_char <= 'z') || (typed_char >= 'A' && typed_char <= 'Z')) {
+    // Shift is needed to type an underscore, so it must not end the word
+    if (keycode == KC_LSFT || keycode == KC_RSFT) {
+        return true;
+    }
+
+    char typed_char = keycode_to_word_char(keycode);
+    if (typed_char) {
         if (buffer_index < sizeof(typed_buffer) - 1) {
             typed_buffer[buffer_index++] = typed_char;
             typed_buffer[buffer_index]   = '\0';
