@@ -115,7 +115,7 @@ bool process_type_alchemy(uint16_t keycode, char typed_char, bool is_pressed) {
             if (strcmp(typed_buffer, mappings[i].word) == 0) {
                 if (mappings[i].symbol != NULL) {
                     for (size_t j = 0; j < strlen(mappings[i].word) - 1; j++) {
-                        register_code(KC_BACKSPACE);
+                        tap_code(KC_BACKSPACE);
                     }
                     send_unicode_string(mappings[i].symbol);
                 }
