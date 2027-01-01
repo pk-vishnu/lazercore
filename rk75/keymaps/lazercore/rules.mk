@@ -14,7 +14,6 @@ SRC += utils/indicators.c
 SRC += utils/game_mode.c
 SRC += utils/socd_cleaner.c
 SRC += utils/brightness.c
-SRC += g_led_config.c
 SRC += utils/audio_ripple.c
 SRC += utils/sentence_case.c
 SRC += utils/type_alchemy.c
