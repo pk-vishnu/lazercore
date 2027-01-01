@@ -87,6 +87,11 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 };
 #endif
 
+// socd_cleaner defaults to on, but it should only run in game mode
+void keyboard_post_init_user(void) {
+    socd_cleaner_enabled = false;
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!process_type_alchemy(keycode, record->event.pressed)) {
         return false;
